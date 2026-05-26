@@ -1,0 +1,234 @@
+<UserControl x:Class="ZomatoClone.Views.CartView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ZomatoClone.Views"
+             xmlns:helpers="clr-namespace:ZomatoClone.Helpers"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Styles/Colors.xaml"/>
+                <ResourceDictionary Source="../Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="../Styles/CardStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource CoolWhiteBrush}">
+        <!-- Case 1: Shopping Cart is Empty State -->
+        <Grid Visibility="{Binding IsCartEmpty, Converter={StaticResource BooleanToVisibilityConverter}}" 
+              Panel.ZIndex="5" 
+              Background="{StaticResource CoolWhiteBrush}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-40,0,0">
+                <TextBlock Text="🛒🍽️" FontSize="64" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <TextBlock Text="Your Cart is Empty" 
+                           Foreground="{StaticResource TextDarkBrush}" 
+                           FontSize="24" 
+                           FontWeight="Bold" 
+                           HorizontalAlignment="Center"/>
+                <TextBlock Text="Add some mouth-watering cuisines from the home menu to begin ordering!" 
+                           Foreground="{StaticResource TextLightBrush}" 
+                           FontSize="14" 
+                           HorizontalAlignment="Center" 
+                           Margin="0,6,0,24" 
+                           TextWrapping="Wrap" 
+                           MaxWidth="400" 
+                           TextAlignment="Center"/>
+                <Button Content="Explore Restaurants" 
+                        Command="{Binding ContinueShoppingCommand}" 
+                        Style="{StaticResource ModernButton}" 
+                        Padding="24,12" 
+                        HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Case 2: Cart has Items layout (Double Column structure) -->
+        <Grid Margin="32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <TextBlock Grid.Row="0" 
+                       Text="Shopping Cart 🛍️" 
+                       Foreground="{StaticResource TextDarkBrush}" 
+                       FontSize="24" 
+                       FontWeight="Bold" 
+                       Margin="0,0,0,20"
+                       FontFamily="Segoe UI, Outfit"/>
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/> <!-- Left: Selected Items List -->
+                    <ColumnDefinition Width="2*"/> <!-- Right: Payment Bill details -->
+                </Grid.ColumnDefinitions>
+
+                <!-- Left Column Scrollable items -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,24,0">
+                    <ItemsControl ItemsSource="{Binding CartItems}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{StaticResource PureWhiteBrush}" 
+                                        BorderBrush="{StaticResource BorderGrayBrush}" 
+                                        BorderThickness="1" 
+                                        CornerRadius="8" 
+                                        Padding="16" 
+                                        Margin="0,0,0,12"
+                                        Effect="{StaticResource CardShadow}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Item name, price, subtotal summary -->
+                                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Item.Name}" 
+                                                       Foreground="{StaticResource TextDarkBrush}" 
+                                                       FontSize="15.5" 
+                                                       FontWeight="Bold"/>
+                                            <TextBlock Text="{Binding Item.Category}" 
+                                                       Foreground="{StaticResource TextLightBrush}" 
+                                                       FontSize="11" 
+                                                       Margin="0,2,0,8" 
+                                                       FontWeight="SemiBold"/>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Unit Price: " Foreground="{StaticResource TextLightBrush}" FontSize="12"/>
+                                                <TextBlock Text="{Binding Item.Price, StringFormat='${0:F2}'}" Foreground="{StaticResource TextDarkBrush}" FontSize="12" FontWeight="SemiBold" Margin="0,0,16,0"/>
+                                                <TextBlock Text="Subtotal: " Foreground="{StaticResource TextLightBrush}" FontSize="12"/>
+                                                <TextBlock Text="{Binding Subtotal, StringFormat='${0:F2}'}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="12.5" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </StackPanel>
+
+                                        <!-- Quantity controls and remove button -->
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <!-- Decrement Quantity Button -->
+                                            <Button Content="-" 
+                                                    Command="{Binding DataContext.DecreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" 
+                                                    Style="{StaticResource OutlineButton}" 
+                                                    Width="32" 
+                                                    Height="32" 
+                                                    Padding="0" 
+                                                    VerticalContentAlignment="Center" 
+                                                    HorizontalContentAlignment="Center"/>
+                                            
+                                            <!-- Current Quantity Display -->
+                                            <TextBlock Text="{Binding Quantity}" 
+                                                       Foreground="{StaticResource TextDarkBrush}" 
+                                                       FontSize="15" 
+                                                       FontWeight="Bold" 
+                                                       Width="36" 
+                                                       TextAlignment="Center" 
+                                                       VerticalAlignment="Center"/>
+                                            
+                                            <!-- Increment Quantity Button -->
+                                            <Button Content="+" 
+                                                    Command="{Binding DataContext.IncreaseQuantityCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" 
+                                                    Style="{StaticResource OutlineButton}" 
+                                                    Width="32" 
+                                                    Height="32" 
+                                                    Padding="0" 
+                                                    VerticalContentAlignment="Center" 
+                                                    HorizontalContentAlignment="Center"/>
+                                            
+                                            <!-- Trash/Remove Button -->
+                                            <Button Content="🗑️" 
+                                                    Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" 
+                                                    CommandParameter="{Binding}" 
+                                                    Style="{StaticResource OutlineButton}" 
+                                                    BorderBrush="#E53935" 
+                                                    Foreground="#E53935" 
+                                                    Width="34" 
+                                                    Height="32" 
+                                                    Margin="12,0,0,0" 
+                                                    Padding="0" 
+                                                    ToolTip="Remove item completely"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- Right Column Checkout Bill Recap Card -->
+                <Border Grid.Column="1" 
+                        Background="{StaticResource PureWhiteBrush}" 
+                        BorderBrush="{StaticResource BorderGrayBrush}" 
+                        BorderThickness="1" 
+                        CornerRadius="12" 
+                        Padding="24" 
+                        VerticalAlignment="Top"
+                        Effect="{StaticResource CardShadow}">
+                    
+                    <StackPanel>
+                        <TextBlock Text="Summary Bill" 
+                                   Foreground="{StaticResource TextDarkBrush}" 
+                                   FontSize="18" 
+                                   FontWeight="Bold" 
+                                   Margin="0,0,0,16"
+                                   FontFamily="Segoe UI, Outfit"/>
+
+                        <!-- Cost Itemizations -->
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Subtotal" Foreground="{StaticResource TextLightBrush}" FontSize="13.5"/>
+                            <TextBlock Text="{Binding Subtotal, StringFormat='${0:F2}'}" Foreground="{StaticResource TextDarkBrush}" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        </Grid>
+                        
+                        <Grid Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Delivery Fee" Foreground="{StaticResource TextLightBrush}" FontSize="13.5"/>
+                                <TextBlock Text=" (Free above $30)" Foreground="#267E3E" FontSize="11" FontWeight="Bold" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding DeliveryFee, StringFormat='${0:F2}'}" Foreground="{StaticResource TextDarkBrush}" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Right">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DeliveryFee}" Value="0.00">
+                                                <Setter Property="Text" Value="FREE"/>
+                                                <Setter Property="Foreground" Value="#267E3E"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </Grid>
+                        
+                        <Grid Margin="0,0,0,16">
+                            <TextBlock Text="Food Tax (8%)" Foreground="{StaticResource TextLightBrush}" FontSize="13.5"/>
+                            <TextBlock Text="{Binding Tax, StringFormat='${0:F2}'}" Foreground="{StaticResource TextDarkBrush}" FontSize="13.5" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Separator Background="{StaticResource BorderGrayBrush}" Height="1.5" Margin="0,0,0,16"/>
+
+                        <!-- Total Bill grand display -->
+                        <Grid Margin="0,0,0,24">
+                            <TextBlock Text="Grand Total" Foreground="{StaticResource TextDarkBrush}" FontSize="18" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding GrandTotal, StringFormat='${0:F2}'}" Foreground="{StaticResource PrimaryRedBrush}" FontSize="20" FontWeight="Black" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <!-- Action buttons -->
+                        <Button Content="Proceed to Checkout  →" 
+                                Command="{Binding CheckoutCommand}" 
+                                Style="{StaticResource ModernButton}" 
+                                Height="44" 
+                                FontSize="14.5" 
+                                Margin="0,0,0,12"/>
+                        
+                        <Button Content="Continue Shopping" 
+                                Command="{Binding ContinueShoppingCommand}" 
+                                Style="{StaticResource OutlineButton}" 
+                                Height="40" 
+                                FontSize="13.5"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    
+    <!-- Modern Color Palette -->
+    <Color x:Key="PrimaryRed">#E23744</Color>
+    <Color x:Key="PrimaryRedHover">#C62828</Color>
+    <Color x:Key="DarkCharcoal">#1C1C1C</Color>
+    <Color x:Key="SlateGray">#2D3436</Color>
+    <Color x:Key="CoolWhite">#F4F6F8</Color>
+    <Color x:Key="PureWhite">#FFFFFF</Color>
+    <Color x:Key="BorderGray">#E0E0E0</Color>
+    <Color x:Key="TextDark">#2D3436</Color>
+    <Color x:Key="TextLight">#636E72</Color>
+    <Color x:Key="RatingGreen">#267E3E</Color>
+    <Color x:Key="StarGold">#FFC107</Color>
+
+    <!-- Solid Color Brushes -->
+    <SolidColorBrush x:Key="PrimaryRedBrush" Color="{StaticResource PrimaryRed}"/>
+    <SolidColorBrush x:Key="PrimaryRedHoverBrush" Color="{StaticResource PrimaryRedHover}"/>
+    <SolidColorBrush x:Key="DarkCharcoalBrush" Color="{StaticResource DarkCharcoal}"/>
+    <SolidColorBrush x:Key="SlateGrayBrush" Color="{StaticResource SlateGray}"/>
+    <SolidColorBrush x:Key="CoolWhiteBrush" Color="{StaticResource CoolWhite}"/>
+    <SolidColorBrush x:Key="PureWhiteBrush" Color="{StaticResource PureWhite}"/>
+    <SolidColorBrush x:Key="BorderGrayBrush" Color="{StaticResource BorderGray}"/>
+    <SolidColorBrush x:Key="TextDarkBrush" Color="{StaticResource TextDark}"/>
+    <SolidColorBrush x:Key="TextLightBrush" Color="{StaticResource TextLight}"/>
+    <SolidColorBrush x:Key="RatingGreenBrush" Color="{StaticResource RatingGreen}"/>
+    <SolidColorBrush x:Key="StarGoldBrush" Color="{StaticResource StarGold}"/>
+
+    <!-- Gradients -->
+    <LinearGradientBrush x:Key="ZomatoGradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#E23744" Offset="0.0"/>
+        <GradientStop Color="#FF5252" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="LoginBackgroundGradient" StartPoint="0,0" EndPoint="0,1">
+        <GradientStop Color="#FDE8EA" Offset="0.0"/>
+        <GradientStop Color="#FFF4F4" Offset="1.0"/>
+    </LinearGradientBrush>
+
+    <!-- UI Box Shadows -->
+    <DropShadowEffect x:Key="CardShadow" 
+                      Color="#000000" 
+                      Direction="270" 
+                      ShadowDepth="4" 
+                      BlurRadius="12" 
+                      Opacity="0.08"/>
+
+    <DropShadowEffect x:Key="ButtonShadow" 
+                      Color="#E23744" 
+                      Direction="270" 
+                      ShadowDepth="2" 
+                      BlurRadius="6" 
+                      Opacity="0.25"/>
+                      
+</ResourceDictionary>

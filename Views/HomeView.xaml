@@ -1,0 +1,269 @@
+<UserControl x:Class="ZomatoClone.Views.HomeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ZomatoClone.Views"
+             xmlns:helpers="clr-namespace:ZomatoClone.Helpers"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="900">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Styles/Colors.xaml"/>
+                <ResourceDictionary Source="../Styles/ButtonStyles.xaml"/>
+                <ResourceDictionary Source="../Styles/CardStyles.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Background="{StaticResource CoolWhiteBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!-- Search & Filters Panel -->
+            <RowDefinition Height="*"/>    <!-- Restaurants List Grid -->
+        </Grid.RowDefinitions>
+
+        <!-- Search Bar and Category Filters Header Panel -->
+        <Border Grid.Row="0" 
+                Background="{StaticResource PureWhiteBrush}" 
+                BorderBrush="{StaticResource BorderGrayBrush}" 
+                BorderThickness="0,0,0,1" 
+                Padding="24,20" 
+                Effect="{StaticResource CardShadow}">
+            
+            <StackPanel>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Find the best food &amp; drinks" 
+                                   Foreground="{StaticResource TextDarkBrush}" 
+                                   FontSize="22" 
+                                   FontWeight="Bold"
+                                   FontFamily="Segoe UI, Outfit"/>
+                        <TextBlock Text="Explore top gourmet restaurants delivering to your doorstep" 
+                                   Foreground="{StaticResource TextLightBrush}" 
+                                   FontSize="13"/>
+                    </StackPanel>
+                    
+                    <!-- Search Input Box -->
+                    <Border Grid.Column="1" Width="300" VerticalAlignment="Center">
+                        <Grid>
+                            <TextBox Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}" 
+                                     Style="{StaticResource ModernTextBox}" 
+                                     Padding="36,10,12,10"
+                                     Tag="Search restaurants..."/>
+                            <!-- Magnifying Glass Icon (Vector) -->
+                            <TextBlock Text="🔍" 
+                                       Foreground="{StaticResource TextLightBrush}" 
+                                       FontSize="14" 
+                                       HorizontalAlignment="Left" 
+                                       VerticalAlignment="Center" 
+                                       Margin="12,0,0,0" 
+                                       IsHitTestVisible="False"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Category Pills (Horizontal Navigation List) -->
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="Popular Categories:" 
+                               Foreground="{StaticResource TextDarkBrush}" 
+                               FontSize="12" 
+                               FontWeight="Bold" 
+                               VerticalAlignment="Center" 
+                               Margin="0,0,12,0"/>
+                    
+                    <RadioButton Content="All" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="All"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=All, Mode=TwoWay}"/>
+                    
+                    <RadioButton Content="Pizza" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="Pizza"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=Pizza, Mode=TwoWay}"/>
+                    
+                    <RadioButton Content="Burgers" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="Burgers"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=Burgers, Mode=TwoWay}"/>
+                    
+                    <RadioButton Content="Indian" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="Indian"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=Indian, Mode=TwoWay}"/>
+                    
+                    <RadioButton Content="Desserts" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="Desserts"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=Desserts, Mode=TwoWay}"/>
+                    
+                    <RadioButton Content="Asian" 
+                                 GroupName="CategoryFilter" 
+                                 Style="{StaticResource CategoryChipStyle}"
+                                 Command="{Binding SelectCategoryCommand}"
+                                 CommandParameter="Asian"
+                                 IsChecked="{Binding SelectedCategory, Converter={StaticResource StringMatchConverter}, ConverterParameter=Asian, Mode=TwoWay}"/>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Restaurant Cards Display Section -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="20">
+            <StackPanel>
+                <!-- Empty State Visual when search yield 0 matches -->
+                <StackPanel Margin="0,60" HorizontalAlignment="Center"
+                            Visibility="{Binding FilteredRestaurants.Count, Converter={StaticResource IntToVisibilityConverter}, ConverterParameter=Empty}">
+                    <TextBlock Text="🔍❌" FontSize="48" HorizontalAlignment="Center" Margin="0,0,0,16"/>
+                    <TextBlock Text="No restaurants match your search" 
+                               Foreground="{StaticResource TextDarkBrush}" 
+                               FontSize="18" 
+                               FontWeight="Bold" 
+                               HorizontalAlignment="Center"/>
+                    <TextBlock Text="Try tweaking your search string or selecting another category filter chip." 
+                               Foreground="{StaticResource TextLightBrush}" 
+                               FontSize="13" 
+                               HorizontalAlignment="Center" 
+                               Margin="0,4,0,0"/>
+                </StackPanel>
+
+                <!-- Grid view containing results -->
+                <ListBox ItemsSource="{Binding FilteredRestaurants}"
+                         SelectedItem="{Binding SelectedRestaurant}"
+                         Background="Transparent"
+                         BorderThickness="0"
+                         HorizontalContentAlignment="Stretch"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <!-- Overrides listbox container to let elements lay out in a wrapping responsive grid -->
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Margin="0,-10"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    
+                    <!-- Overrides container styling to get rid of blue listbox highlights -->
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <!-- Restaurant Card Component -->
+                            <Border Width="260" Height="300" Style="{StaticResource RestaurantCardBorder}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="140"/> <!-- Visual Graphic Banner -->
+                                        <RowDefinition Height="*"/>   <!-- Text Description Box -->
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Modern Vector Icon Banner -->
+                                    <Border Grid.Row="0" CornerRadius="11,11,0,0">
+                                        <Border.Background>
+                                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                <GradientStop Color="{Binding VectorColor}" Offset="0.0"/>
+                                                <GradientStop Color="#2D3436" Offset="1.2"/>
+                                            </LinearGradientBrush>
+                                        </Border.Background>
+                                        <Grid>
+                                            <!-- Emoji vector graphic centered -->
+                                            <TextBlock Text="{Binding VectorIcon}" 
+                                                       FontSize="56" 
+                                                       HorizontalAlignment="Center" 
+                                                       VerticalAlignment="Center"/>
+                                            
+                                            <!-- Delivery Badge overlayed -->
+                                            <Border CornerRadius="6" 
+                                                    Background="#CC1C1C1C" 
+                                                    Padding="8,4" 
+                                                    HorizontalAlignment="Right" 
+                                                    VerticalAlignment="Bottom" 
+                                                    Margin="12">
+                                                <TextBlock Text="{Binding DeliveryTime}" 
+                                                           Foreground="{StaticResource PureWhiteBrush}" 
+                                                           FontSize="11" 
+                                                           FontWeight="SemiBold"/>
+                                            </Border>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Description block -->
+                                    <Grid Grid.Row="1" Margin="14">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="Auto"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+
+                                        <!-- Name & Rating Row -->
+                                        <Grid Grid.Row="0" Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            
+                                            <TextBlock Grid.Column="0" 
+                                                       Text="{Binding Name}" 
+                                                       Foreground="{StaticResource TextDarkBrush}" 
+                                                       FontSize="16" 
+                                                       FontWeight="Bold" 
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            
+                                            <!-- Green Rating pill -->
+                                            <Border Grid.Column="1" Style="{StaticResource RatingBadgeBorder}">
+                                                <TextBlock Text="{Binding Rating, Converter={StaticResource RatingConverter}}" 
+                                                           Foreground="{StaticResource PureWhiteBrush}" 
+                                                           FontSize="11" 
+                                                           FontWeight="Bold"/>
+                                            </Border>
+                                        </Grid>
+
+                                        <!-- Category Subtitle -->
+                                        <TextBlock Grid.Row="1" 
+                                                   Text="{Binding Category}" 
+                                                   Foreground="{StaticResource PrimaryRedBrush}" 
+                                                   FontSize="12" 
+                                                   FontWeight="SemiBold" 
+                                                   Margin="0,0,0,8"/>
+
+                                        <!-- Mini description snippet -->
+                                        <TextBlock Grid.Row="2" 
+                                                   Text="{Binding Description}" 
+                                                   Foreground="{StaticResource TextLightBrush}" 
+                                                   FontSize="11.5" 
+                                                   LineHeight="16"
+                                                   TextWrapping="Wrap" 
+                                                   TextTrimming="WordEllipsis"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
